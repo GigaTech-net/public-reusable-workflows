@@ -276,6 +276,49 @@ else
 	fail "scanner_ref treats a registry port as no tag" "got '$got'"
 fi
 
+got=$(host_path "$tmp" 2>&1)
+if [ "$got" = "$tmp" ]; then
+	ok "host_path leaves a path the daemon already reads alone"
+else
+	fail "host_path leaves a path the daemon already reads alone" "got '$got'"
+fi
+got=$(MSYSTEM=MINGW64 host_path "$tmp" 2>&1)
+if [ "$got" = "$tmp" ]; then
+	ok "host_path falls back to the path given when the shell has no native form"
+else
+	fail "host_path falls back to the path given when the shell has no native form" "got '$got'"
+fi
+got=$(MSYSTEM=MINGW64 host_path "$tmp/absent" 2>&1)
+if [ "$got" = "$tmp/absent" ]; then
+	ok "host_path prints the path given for a directory it cannot enter"
+else
+	fail "host_path prints the path given for a directory it cannot enter" "got '$got'"
+fi
+
+# A stub shadows the docker client and reports the environment and command line
+# run_scan built for it.
+make_fixture
+got=$(
+	cd "$work" || exit 1
+	docker() { printf 'conv=%s/%s args=%s\n' "${MSYS_NO_PATHCONV:-on}" "${MSYS2_ARG_CONV_EXCL:-on}" "$*"; }
+	run_scan img:1 "" "$feat_sha" "$tmp/docker.log" --json 2>&1
+)
+if grep -q -- '-w /repo' <<<"$got"; then
+	ok "run_scan gives the scanner /repo as its working directory"
+else
+	fail "run_scan gives the scanner /repo as its working directory" "got '$got'"
+fi
+if grep -qF -- "-v $work:/repo:ro" <<<"$got"; then
+	ok "run_scan mounts the host path the daemon reads"
+else
+	fail "run_scan mounts the host path the daemon reads" "got '$got'"
+fi
+if grep -q 'conv=1/\*' <<<"$got"; then
+	ok "run_scan runs docker with argument path conversion off"
+else
+	fail "run_scan runs docker with argument path conversion off" "got '$got'"
+fi
+
 readme_row=$(grep -E '^\| `version` ' "$here/README.md")
 if [ -n "${TRUFFLEHOG_VERSION:-}" ] && grep -Fq "$TRUFFLEHOG_VERSION" <<<"$readme_row" && grep -qi 'digest' <<<"$readme_row"; then
 	ok "README inputs table names the pinned release and the digest"
