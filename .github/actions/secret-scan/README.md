@@ -54,6 +54,22 @@ deleted a branch, the range holds no commits, or the range adds no content (merg
 and a missing base or head is fetched from `origin`, at the cost of a fetch.
 The step needs docker, which ubuntu runners have.
 
+## Running the scan and its tests locally
+
+`secret-scan-test.sh` needs git and jq. `secret-scan-canary-test.sh` also needs
+docker, and runs the real scanner image against repositories it builds in a
+temporary directory.
+
+Both run on Linux, macOS, and Windows under Git Bash. On Git Bash the shell
+rewrites arguments that look like POSIX paths into Windows paths before a
+native program sees them. `secret-scan.sh` turns that rewriting off for its
+`docker run` command alone, where `/repo` is a path inside the container, and
+passes the mount source in the form the Windows daemon reads. Git calls keep
+the rewriting, so the temporary repositories the tests build still resolve.
+
+Docker Desktop must be able to share the directory being scanned, and the
+temporary directory the canary uses.
+
 ## Scanner version
 
 The scan runs TruffleHog `3.99.2`, pinned by image digest

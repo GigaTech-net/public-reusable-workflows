@@ -40,6 +40,16 @@ scanner_ref() {
 	fi
 }
 
+# host_path DIR: DIR as the docker daemon reads it. Under MSYS (Git Bash) the
+# shell reports a POSIX path the Windows daemon cannot open, so ask the shell
+# for the native form. Elsewhere, and when the shell has no native form to give,
+# the path is already the one the daemon wants.
+host_path() {
+	local dir=$1 native=""
+	[ -n "${MSYSTEM:-}" ] && native=$(cd "$dir" 2>/dev/null && pwd -W 2>/dev/null)
+	echo "${native:-$dir}"
+}
+
 die() {
 	echo "::error::secret-scan: $*" >&2
 	exit 1
@@ -212,7 +222,11 @@ run_scan() {
 	local a has_json=false
 	for a in ${extra[@]+"${extra[@]}"}; do [ "$a" = --json ] && has_json=true; done
 	$has_json || args+=(--json)
-	docker run --rm -v "$PWD:/repo:ro" -w /repo "$ref" "${args[@]}" ${extra[@]+"${extra[@]}"} 2>&1 | tee "$log"
+	# Every path on this command line is a container path or already native, so
+	# the MSYS argument rewriting that turns /repo into a Windows path is off for
+	# this command alone; the shell's own paths elsewhere keep it.
+	MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \
+		docker run --rm -v "$(host_path "$PWD"):/repo:ro" -w /repo "$ref" "${args[@]}" ${extra[@]+"${extra[@]}"} 2>&1 | tee "$log"
 	return "${PIPESTATUS[0]}"
 }
 
