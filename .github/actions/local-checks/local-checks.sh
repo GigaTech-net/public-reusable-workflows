@@ -187,27 +187,7 @@ if wanted codespell; then
 	if [ ${#CS[@]} -eq 0 ]; then
 		skip "codespell (pip install codespell)"
 	else
-		# The action passes -D pointing at codespell's master dictionary, which
-		# overrides the built-in set. Using the built-in here instead would make
-		# local and CI disagree on the very words being checked, so fetch the
-		# same file. Cached: it is ~1 MB and changes rarely.
-		dict="$LOGDIR/gt-codespell-dictionary.txt"
-		if [ ! -s "$dict" ]; then
-			url=https://raw.githubusercontent.com/codespell-project/codespell/master/codespell_lib/data/dictionary.txt
-			if command -v curl >/dev/null 2>&1; then
-				curl -fsSL -o "$dict" "$url" || true
-			elif command -v wget >/dev/null 2>&1; then
-				wget -q -O "$dict" "$url" || true
-			fi
-		fi
-		DICT=()
-		if [ -s "$dict" ]; then
-			DICT=(-D "$dict")
-		else
-			echo "       NOTE: could not fetch codespell's master dictionary;"
-			echo "       using the built-in one, which CI does not use"
-		fi
-		if "${CS[@]}" "${DICT[@]}" --count --quiet-level 2 \
+		if "${CS[@]}" --builtin clear --count --quiet-level 2 \
 			--skip "$skip_list" -L "$ignore_list" \
 			>"$LOGDIR/cs.log" 2>&1; then
 			pass "codespell"

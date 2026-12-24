@@ -6,7 +6,7 @@ This composite action replaces the `rw-spellcheck.yaml` reusable workflow to imp
 
 - Checks out the repository with full Git history
 - Installs codespell in a Python virtual environment
-- Downloads the codespell dictionary
+- Uses the main dictionary bundled in the codespell package (`--builtin clear`)
 - Performs spell checking with automatic corrections
 - Commits and pushes spelling corrections back to the branch
 

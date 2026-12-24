@@ -44,10 +44,10 @@ runs:
           fi
         }
 
-    # Both the venv and the dictionary live in RUNNER_TEMP, never in the
-    # checkout. IG-Template and cnhm-ig track a `venv/` directory in git, so
-    # creating one in the working tree rewrote 100+ tracked .pyc files and the
-    # commit step below swept them up as if they were spelling corrections.
+    # The venv lives in RUNNER_TEMP, never in the checkout. IG-Template and
+    # cnhm-ig track a `venv/` directory in git, so creating one in the working
+    # tree rewrote 100+ tracked .pyc files and the commit step below swept them
+    # up as if they were spelling corrections.
     - name: Install codespell
       shell: bash
       run: |
@@ -58,12 +58,9 @@ runs:
           pip install codespell
         }
 
-    - name: Unpack and use codespell autocorrect dictionary
-      shell: bash
-      run: |
-        wget -q -O "${RUNNER_TEMP}/dictionary.txt" \
-          https://raw.githubusercontent.com/codespell-project/codespell/master/codespell_lib/data/dictionary.txt
-
+    # `--builtin clear` selects the main dictionary bundled in the codespell
+    # package. codespell's default is `clear,rare`; `rare` flags valid words,
+    # and on a push this action commits every correction it makes.
     - name: Run spellcheck
       shell: bash
       env:
@@ -75,7 +72,7 @@ runs:
         {
           source "${RUNNER_TEMP}/codespell-venv/bin/activate"
           codespell \
-            -D "${RUNNER_TEMP}/dictionary.txt" \
+            --builtin clear \
             --count \
             --quiet-level 2 \
             --skip "./output,./input-cache,./temp,./template,./fsh-generated,./dictionary.txt,.gitignore,./src,./venv,.dockerignore,Dockerfile,package.json,package-lock.json,$FILES_TO_IGNORE" \

@@ -46,7 +46,7 @@ toolchain still runs what it can rather than failing:
 &#124; markdownlint &#124; `npx`, `.github/linters/.markdown-lint.yml` &#124; ships with Node &#124;
 &#124; yamllint &#124; `python3` + `yamllint`, `.github/linters/.yaml-lint.yml` &#124; `pip install yamllint` &#124;
 &#124; actionlint &#124; `actionlint` &#124; `brew install actionlint` &#124;
-&#124; codespell &#124; `codespell`, network for the dictionary &#124; `pip install codespell` &#124;
+&#124; codespell &#124; `codespell` &#124; `pip install codespell` &#124;
 &#124; super-linter &#124; Docker running &#124; Docker Desktop &#124;
 
 ## In CI
@@ -95,10 +95,11 @@ action.
 
 ## Behaviours that each cost a debugging cycle
 
-- **`-D` is not optional.** The `spellcheck` action passes codespell's master
-  `dictionary.txt`, which *replaces* the built-in dictionary. Running locally
-  without it checks a different word set, so the script fetches and caches the
-  same file.
+- **`--builtin clear` is not optional.** It selects the main dictionary bundled
+  in the codespell package. codespell's default also loads `rare`, which flags
+  valid words, so running without the flag checks a different word set. CI
+  installs the latest codespell; run `pip install --upgrade codespell` to match
+  its dictionary.
 - **Super-Linter reads the consumer's `.github/super-linter.env`.** That is the
   only local check that catches a missing `VALIDATE_*`, and missing entries are
   how this was first noticed.
