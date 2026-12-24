@@ -56,10 +56,10 @@ echo "== codespell flag parity =="
 compare "--skip" "$(action_list "--skip")" "$(script_list CODESPELL_SKIP_BASE)"
 compare "-L" "$(action_list "-L")" "$(script_list CODESPELL_IGNORE_BASE)"
 
-# Comments must be stripped before scanning for a flag. Both files *discuss* -D
-# in prose, so a bare grep found it even after the real flag was deleted -- the
-# first negative test of this file passed when it should have failed. Comment
-# lines matching the thing being searched for is a recurring way these assertions
+# Comments must be stripped before scanning for a flag. Both files can *discuss*
+# a flag in prose, so a bare grep found one even after the real flag was deleted
+# -- the first negative test of this file passed when it should have failed.
+# Comment lines matching the thing being searched for is a recurring way these assertions
 # go quietly useless.
 code_only() { grep -vE '^[[:space:]]*#' "$1"; }
 
@@ -68,17 +68,16 @@ code_only() { grep -vE '^[[:space:]]*#' "$1"; }
 # pipe, so the upstream `code_only` grep can lose the race to finish writing and
 # take an EPIPE (exit 2) -- and `set -o pipefail` then reports the whole pipeline
 # as failed, turning a flag that IS present into `present=0`. Whichever flag
-# matches earliest is the one that trips, which is why CI reported
-# `-D present in action=1 script=0`: -D sits at code line 138 of local-checks.sh
-# while --count and --quiet-level 2 sit at 143, late enough to usually win the
-# race. A herestring has no upstream process, so there is nothing left to fail.
+# matches earliest is the one that trips, which is why CI once reported
+# a flag as `present in action=1 script=0` when both files had it. A herestring
+# has no upstream process, so there is nothing left to fail.
 action_code=$(code_only "$action")
 script_code=$(code_only "$script")
 
 # The remaining flags are fixed rather than list-valued, so assert presence in
-# both. -D matters most: it replaces codespell's built-in dictionary with the
-# project's master copy, so omitting it locally would check different words.
-for flag in "--count" "--quiet-level 2" "-D"; do
+# both. --builtin matters most: it selects codespell's dictionaries, so omitting
+# it locally would check different words.
+for flag in "--count" "--quiet-level 2" "--builtin clear"; do
 	a=0
 	s=0
 	grep -qE -- "$flag" <<<"$action_code" && a=1
