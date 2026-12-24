@@ -2,7 +2,7 @@
 name: Spellcheck
 description: |
   Composite action that performs spellcheck with automatic corrections.
-  This replaces the rw-spellcheck.yaml reusable workflow to improve efficiency by running on the same runner.
+  Runs on the caller's runner.
 
 inputs:
   wordsToIgnore:
