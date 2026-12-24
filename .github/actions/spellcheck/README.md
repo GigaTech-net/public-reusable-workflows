@@ -1,6 +1,6 @@
 # Spell check Composite Action
 
-This composite action replaces the `rw-spellcheck.yaml` reusable workflow to improve efficiency by running spell check operations on the same runner.
+This composite action runs codespell on the caller's runner.
 
 ## What it does
 
@@ -84,4 +84,3 @@ The action automatically:
 
 - Combines checkout, spell check installation, execution, and Git operations in a single action
 - Runs on the same runner as other steps, reducing job startup overhead
-- Provides same functionality as the original `rw-spellcheck.yaml` workflow
